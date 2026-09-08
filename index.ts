@@ -4,13 +4,13 @@ import type { StatusConfig } from "./types"
 export type { StatusConfig } from "./types"
 
 export default Plugin.define({
-  id: "opencode-statusline",
+  id: "oc-hud",
 
   async setup(ctx) {
-    console.log("[opencode-statusline] loaded")
+    console.log("[oc-hud] loaded")
 
     return () => {
-      console.log("[opencode-statusline] unloaded")
+      console.log("[oc-hud] unloaded")
     }
   },
 })
