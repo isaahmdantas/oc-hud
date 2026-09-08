@@ -1,0 +1,42 @@
+{
+  "name": "oc-hud",
+  "version": "1.0.0",
+  "description": "Customizable status line for opencode - shows model, context usage, git status, tokens, weekly usage, and more",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./tui": "./tui.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "opencode",
+    "plugin",
+    "statusline",
+    "hud",
+    "tui",
+    "solidjs"
+  ],
+  "author": "Isadora Dantas",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/isadoradantas/oc-hud.git"
+  },
+  "bugs": {
+    "url": "https://github.com/isadoradantas/oc-hud/issues"
+  },
+  "homepage": "https://github.com/isadoradantas/oc-hud#readme",
+  "dependencies": {
+    "@opencode/plugin": "beta"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.5.8",
+    "@opentui/solid": ">=0.5.8",
+    "solid-js": ">=1.9.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
