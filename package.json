@@ -4,8 +4,8 @@
   "description": "Customizable status line for opencode - shows model, context usage, git status, tokens, weekly usage, and more",
   "type": "module",
   "exports": {
-    ".": "./index.ts",
-    "./tui": "./tui.tsx"
+    ".": "./index.tsx",
+    "./tui": "./tui/index.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -29,7 +29,7 @@
   },
   "homepage": "https://github.com/isadoradantas/oc-hud#readme",
   "dependencies": {
-    "@opencode/plugin": "beta"
+    "@opencode-ai/plugin": "1.18.29"
   },
   "peerDependencies": {
     "@opentui/core": ">=0.5.8",
