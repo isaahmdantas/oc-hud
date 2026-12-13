@@ -14,6 +14,10 @@ Uma status line personalizável (HUD) para o [opencode](https://opencode.ai) que
 
 ## Como fica
 
+![oc-hud no rodapé do prompt do opencode](docs/hud.png)
+
+_Ilustração: a linha do HUD abaixo foi capturada de uma sessão real; a imagem a reproduz com as cores padrão do plugin._
+
 Saída real capturada numa sessão do opencode 2.5.0:
 
 ```
