@@ -33,9 +33,10 @@ export function renderDots(
 } {
   const normalized = clamp(percentage)
 
-  const filled = Math.round(
-    (normalized / 100) * width,
-  )
+  // Garante ao menos uma célula preenchida quando há algum uso (evita "1%" com barra vazia).
+  const filled = normalized > 0
+    ? Math.max(1, Math.round((normalized / 100) * width))
+    : 0
 
   return {
     filled,

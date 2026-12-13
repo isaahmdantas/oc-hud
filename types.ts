@@ -12,6 +12,7 @@ export interface StatusConfig {
   showProvider: boolean
   showGit: boolean
   showContext: boolean
+  showContextTokens: boolean
   showTokens: boolean
   showState: boolean
   showCost: boolean
@@ -68,6 +69,7 @@ export const DEFAULT_CONFIG: StatusConfig = {
   showProvider: true,
   showGit: true,
   showContext: true,
+  showContextTokens: true,
   showTokens: true,
   showState: true,
   showCost: true,

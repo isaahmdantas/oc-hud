@@ -12,6 +12,16 @@ Uma status line personalizável (HUD) para o [opencode](https://opencode.ai) que
 - **Tokens** - Input/output tokens da sessão atual
 - **Totalmente configurável** - Mostrar/esconder componentes, cores, ícones, labels, separadores
 
+## Como fica
+
+Saída real capturada numa sessão do opencode 2.5.0:
+
+```
+Big Pickle OpenCode │ ✍ oc-hud (⑂ main) │ ✓ completed │ ● current ●○○○○○○○○○○ 5% (10.1k/200.0k) │ 10.1k in / 3 out
+```
+
+Modelo e provider · projeto e branch git · estado da sessão · barra de contexto (`usado/limite`) · tokens in/out · custo (quando o modelo tem preço).
+
 ## Instalação
 
 Requer opencode **v2** (testado com 2.5.0). Não é necessário `npm install` para usar.
@@ -54,6 +64,7 @@ Veja todas as chaves abaixo (qualquer chave omitida usa o padrão).
 | `showProvider` | boolean | `true` | Mostra o provider do modelo |
 | `showGit` | boolean | `true` | Mostra info do git (branch, projeto, dirty) |
 | `showContext` | boolean | `true` | Mostra barra de contexto |
+| `showContextTokens` | boolean | `true` | Mostra `usado/limite` de tokens ao lado da barra de contexto |
 | `showTokens` | boolean | `true` | Mostra tokens in/out |
 | `showState` | boolean | `true` | Mostra estado da sessão |
 | `showCost` | boolean | `true` | Mostra o custo acumulado da sessão |

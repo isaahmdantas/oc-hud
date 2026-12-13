@@ -66,12 +66,22 @@ export function StatusLine(props: StatusLineProps) {
     }
   })
 
-  const contextPercentage = createMemo(() => {
+  const contextUsed = createMemo(() => {
     const t = lastAssistant()?.tokens
+    if (!t) return 0
+    return t.input + t.output + t.reasoning + t.cache.read + t.cache.write
+  })
+
+  const contextPercentage = createMemo(() => {
     const limit = model()?.limit ?? 0
-    if (!t || limit <= 0) return 0
-    const used = t.input + t.output + t.reasoning + t.cache.read + t.cache.write
-    return Math.min(100, Math.round((used / limit) * 100))
+    if (limit <= 0) return 0
+    return Math.min(100, (contextUsed() / limit) * 100)
+  })
+
+  const contextTokensText = createMemo(() => {
+    const limit = model()?.limit ?? 0
+    if (!config.showContextTokens || limit <= 0 || contextUsed() <= 0) return ""
+    return ` (${formatTokens(contextUsed())}/${formatTokens(limit)})`
   })
 
   const state = createMemo<StatusState>(() => {
@@ -121,7 +131,7 @@ export function StatusLine(props: StatusLineProps) {
           {sep()}
           <text fg={config.colors.context}>{`${config.icons.context} ${config.labels.context}`}</text>
           <text fg={config.colors.contextBar}>
-            {`${progressBar(contextPercentage(), config.contextBarWidth, config.icons.context, "○")} ${formatPercentage(contextPercentage())}`}
+            {`${progressBar(contextPercentage(), config.contextBarWidth, config.icons.context, "○")} ${formatPercentage(contextPercentage())}${contextTokensText()}`}
           </text>
         </Show>
 

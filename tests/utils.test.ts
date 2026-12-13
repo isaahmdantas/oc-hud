@@ -39,6 +39,7 @@ test("progressBar preenche proporcionalmente", () => {
   assert.equal(progressBar(50, 4, "#", "-"), "##--")
   assert.equal(progressBar(100, 4, "#", "-"), "####")
   assert.equal(progressBar(999, 4, "#", "-"), "####")
+  assert.equal(progressBar(1, 11, "#", "-"), "#----------")
 })
 
 test("shortenModel e shortenBranch", () => {
