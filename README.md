@@ -14,22 +14,21 @@ Uma status line personalizável (HUD) para o [opencode](https://opencode.ai) que
 
 ## Instalação
 
-Requer opencode **v2** (testado com 2.5.0).
+Requer opencode **v2** (testado com 2.5.0). Não é necessário `npm install` para usar.
 
 ```bash
 git clone https://github.com/isaahmdantas/oc-hud.git ~/.config/opencode/plugins/oc-hud
-cd ~/.config/opencode/plugins/oc-hud && npm install
 ```
 
-Registre o plugin em `~/.config/opencode/tui.json`:
+Reinicie o opencode: plugins dentro de `~/.config/opencode/plugins/` são descobertos automaticamente.
+
+Alternativa: clone em qualquer pasta e registre o caminho em `~/.config/opencode/tui.json`:
 
 ```json
-{
-  "plugin": ["~/.config/opencode/plugins/oc-hud"]
-}
+{ "plugin": ["~/caminho/para/oc-hud"] }
 ```
 
-Reinicie o opencode. Se algo falhar, rode `/plugins` dentro do opencode para ver o erro.
+Se aparecer "Plugin failed", rode `/plugins` dentro do opencode para ver o erro.
 
 ## Configuração
 
@@ -135,14 +134,17 @@ O plugin registra um slot `prompt.footer` via `ctx.ui.slot` e lê, reativamente,
 - `location.vcs.info` → branch git
 - `location.model.list` / `location.provider.list` → nome do modelo, provider e limite de contexto
 
-## Desenvolvimento
+## Desenvolvimento e testes
 
 ```bash
-npm install
-npm run typecheck
+npm install          # só para desenvolvimento (typecheck e testes)
+npm run typecheck    # tsc --noEmit
+npm test             # testes unitários (node:test) de utils e mergeConfig
+npm run smoke        # abre o opencode num pty com config isolada e confere que o HUD aparece
 ```
 
-Para testar, aponte o `tui.json` para a pasta do repositório e abra o opencode.
+O `smoke` requer `opencode` no PATH e Python 3; não altera a sua configuração.
+Para testar à mão, clone/aponte o plugin como na instalação e abra o opencode.
 
 ## Skill (Agensi e outros agentes)
 
