@@ -41,5 +41,14 @@
     "solid-js": "^1.9.21",
     "typescript": "^5.0.0"
   },
-  "main": "./tui/index.tsx"
+  "main": "./tui/index.tsx",
+  "files": [
+    "tui",
+    "statusline.tsx",
+    "types.ts",
+    "utils.ts",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ]
 }
