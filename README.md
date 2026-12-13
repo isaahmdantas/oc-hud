@@ -30,17 +30,18 @@ Modelo e provider · projeto e branch git · estado da sessão · barra de conte
 
 Requer opencode **v2** (testado com 2.5.0). Não é necessário `npm install` para usar.
 
-```bash
-git clone https://github.com/isaahmdantas/oc-hud.git ~/.config/opencode/plugins/oc-hud
-```
-
-Reinicie o opencode: plugins dentro de `~/.config/opencode/plugins/` são descobertos automaticamente.
-
-Alternativa: clone em qualquer pasta e registre o caminho em `~/.config/opencode/cli.json` (o opencode v2 migra automaticamente um `tui.json` antigo para este arquivo):
+Adicione o pacote em `~/.config/opencode/cli.json` e reinicie o opencode (ele baixa o plugin sozinho):
 
 ```json
-{ "plugins": ["~/caminho/para/oc-hud"] }
+{ "plugins": ["oc-hud"] }
 ```
+
+Se já houver outros plugins na lista, apenas acrescente `"oc-hud"`.
+
+**Alternativas**
+- Clone em `~/.config/opencode/plugins/oc-hud` (descoberta automática, sem editar config):
+  `git clone https://github.com/isaahmdantas/oc-hud.git ~/.config/opencode/plugins/oc-hud`
+- Clone em qualquer pasta e registre o caminho: `{ "plugins": ["~/caminho/para/oc-hud"] }`. O opencode v2 migra um `tui.json` antigo para o `cli.json` automaticamente.
 
 Se aparecer "Plugin failed", rode `/plugins` dentro do opencode para ver o erro.
 
@@ -54,14 +55,14 @@ Tudo é opcional. Há duas formas equivalentes de passar opções (a segunda tem
 {
   "plugins": [
     {
-      "package": "~/caminho/para/oc-hud",
+      "package": "oc-hud",
       "options": { "showProvider": false, "separator": "·", "colors": { "model": "#00aaff" } }
     }
   ]
 }
 ```
 
-**2. Em `~/.config/opencode/oc-hud.json`** (ou `$OPENCODE_CONFIG_DIR/oc-hud.json`), útil quando o plugin é descoberto automaticamente na pasta `plugins/`:
+**2. Em `~/.config/opencode/oc-hud.json`** (ou `$OPENCODE_CONFIG_DIR/oc-hud.json`), útil quando o plugin é descoberto automaticamente na pasta `plugins/` ou você prefere manter a config separada:
 
 ```json
 { "showProvider": false, "separator": "·", "contextBarWidth": 8, "colors": { "cost": "#ff8800" } }

@@ -1,6 +1,6 @@
 {
   "name": "oc-hud",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Customizable HUD/status line for opencode - shows model, context usage, git branch, tokens, cost and session state",
   "type": "module",
   "exports": {
