@@ -7,7 +7,7 @@ import fcntl, os, pty, re, select, shutil, struct, sys, tempfile, termios, time,
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cfg = tempfile.mkdtemp(prefix="oc-hud-smoke-")
-json.dump({"plugin": [REPO]}, open(os.path.join(cfg, "tui.json"), "w"))
+json.dump({"plugins": [REPO]}, open(os.path.join(cfg, "cli.json"), "w"))
 json.dump({}, open(os.path.join(cfg, "opencode.json"), "w"))
 
 pid, fd = pty.fork()

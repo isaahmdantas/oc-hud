@@ -36,25 +36,35 @@ git clone https://github.com/isaahmdantas/oc-hud.git ~/.config/opencode/plugins/
 
 Reinicie o opencode: plugins dentro de `~/.config/opencode/plugins/` são descobertos automaticamente.
 
-Alternativa: clone em qualquer pasta e registre o caminho em `~/.config/opencode/tui.json`:
+Alternativa: clone em qualquer pasta e registre o caminho em `~/.config/opencode/cli.json` (o opencode v2 migra automaticamente um `tui.json` antigo para este arquivo):
 
 ```json
-{ "plugin": ["~/caminho/para/oc-hud"] }
+{ "plugins": ["~/caminho/para/oc-hud"] }
 ```
 
 Se aparecer "Plugin failed", rode `/plugins` dentro do opencode para ver o erro.
 
 ## Configuração
 
-Tudo é opcional. Para personalizar, crie `~/.config/opencode/oc-hud.json` (ou `$OPENCODE_CONFIG_DIR/oc-hud.json`):
+Tudo é opcional. Há duas formas equivalentes de passar opções (a segunda tem prioridade em caso de conflito):
+
+**1. Em `cli.json`**, usando o formato objeto:
 
 ```json
 {
-  "showProvider": false,
-  "separator": "·",
-  "contextBarWidth": 8,
-  "colors": { "model": "#00aaff", "cost": "#ff8800" }
+  "plugins": [
+    {
+      "package": "~/caminho/para/oc-hud",
+      "options": { "showProvider": false, "separator": "·", "colors": { "model": "#00aaff" } }
+    }
+  ]
 }
+```
+
+**2. Em `~/.config/opencode/oc-hud.json`** (ou `$OPENCODE_CONFIG_DIR/oc-hud.json`), útil quando o plugin é descoberto automaticamente na pasta `plugins/`:
+
+```json
+{ "showProvider": false, "separator": "·", "contextBarWidth": 8, "colors": { "cost": "#ff8800" } }
 ```
 
 Veja todas as chaves abaixo (qualquer chave omitida usa o padrão).

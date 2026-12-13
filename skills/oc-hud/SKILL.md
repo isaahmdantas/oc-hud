@@ -8,7 +8,7 @@ description: Instala e configura o oc-hud, um HUD/status line para o opencode (v
 ## Instalar
 
 1. Confirme que o opencode é v2 (`opencode --version`).
-2. Clone na pasta de plugins (descoberta automática, sem `npm install` nem edição de `tui.json`):
+2. Clone na pasta de plugins (descoberta automática, sem `npm install` nem edição de config):
    ```bash
    git clone https://github.com/isaahmdantas/oc-hud.git ~/.config/opencode/plugins/oc-hud
    ```
@@ -27,5 +27,5 @@ Chaves: `showModel`, `showProvider`, `showGit`, `showContext`, `showTokens`, `sh
 
 ## Regras
 
-- Se usar `tui.json` (instalação fora da pasta de plugins), nunca o sobrescreva: leia, adicione a entrada e grave de volta.
+- Se usar `cli.json` (instalação fora da pasta de plugins), nunca o sobrescreva: leia, adicione a entrada e grave de volta.
 - Altere somente as chaves que o usuário pediu.
