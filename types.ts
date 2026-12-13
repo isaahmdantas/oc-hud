@@ -7,6 +7,10 @@ export type StatusState =
 
 export interface StatusConfig {
   enabled: boolean
+  /** HUD de uma linha no rodapé do prompt. */
+  showFooter: boolean
+  /** Painel do HUD na barra lateral direita (alternável com /hud-sidebar). */
+  showSidebar: boolean
 
   showModel: boolean
   showProvider: boolean
@@ -64,6 +68,8 @@ export interface StatusConfig {
 
 export const DEFAULT_CONFIG: StatusConfig = {
   enabled: true,
+  showFooter: true,
+  showSidebar: true,
 
   showModel: true,
   showProvider: true,

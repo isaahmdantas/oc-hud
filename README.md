@@ -70,11 +70,21 @@ Tudo é opcional. Há duas formas equivalentes de passar opções (a segunda tem
 
 Veja todas as chaves abaixo (qualquer chave omitida usa o padrão).
 
+### Barra lateral
+
+Além da linha no rodapé do prompt, o HUD tem um painel na **barra lateral direita** do opencode (modelo, git, estado, barra de contexto, tokens e custo, um por linha).
+
+- Ligar/desligar na hora: digite `/hud-sidebar` ou use a paleta de comandos (`ctrl+p` → "Toggle oc-hud sidebar"). A escolha fica salva entre sessões.
+- Valor inicial: `showSidebar` (padrão `true`). Para ter só a barra lateral, use `"showFooter": false`.
+- A barra lateral só aparece onde o opencode mostra a sua (sessões, com largura suficiente).
+
 ### Opções de Configuração
 
 | Opção | Tipo | Padrão | Descrição |
 |-------|------|--------|-----------|
 | `enabled` | boolean | `true` | Habilita/desabilita a statusline |
+| `showFooter` | boolean | `true` | HUD de uma linha no rodapé do prompt |
+| `showSidebar` | boolean | `true` | Painel do HUD na barra lateral direita (alternável com `/hud-sidebar`) |
 | `showModel` | boolean | `true` | Mostra o modelo atual |
 | `showProvider` | boolean | `true` | Mostra o provider do modelo |
 | `showGit` | boolean | `true` | Mostra info do git (branch, projeto, dirty) |
@@ -142,7 +152,9 @@ Textos opcionais antes de cada seção: `model`, `provider`, `project`, `branch`
 ```
 oc-hud/
 ├── tui/index.tsx     # Entry point: plugin TUI v2 ({ id, setup(ctx) })
-├── statusline.tsx    # Componente da statusline
+├── statusline.tsx    # HUD de uma linha (rodapé do prompt)
+├── sidebar.tsx       # Painel do HUD (barra lateral direita)
+├── hud-data.tsx      # Dados reativos compartilhados (modelo, contexto, tokens, custo...)
 ├── types.ts          # Tipos e configuração padrão
 ├── utils.ts          # Funções utilitárias
 ├── skills/oc-hud/    # Skill (SKILL.md) para instalar/configurar o HUD
@@ -152,7 +164,7 @@ oc-hud/
 
 ## Como Funciona
 
-O plugin registra um slot `prompt.footer` via `ctx.ui.slot` e lê, reativamente, de `ctx.data`:
+O plugin registra os slots `prompt.footer` e `sidebar.content` via `ctx.ui.slot`, e o comando `/hud-sidebar` via `ctx.keymap.layer`. Os dados vêm, de forma reativa, de de `ctx.data`:
 
 - `session.message.list` → modelo, tokens in/out e uso de contexto (último turno do assistente / limite de contexto do modelo)
 - `session.cost` → custo da sessão
@@ -169,7 +181,7 @@ npm test             # testes unitários (node:test) de utils e mergeConfig
 npm run smoke        # abre o opencode num pty com config isolada e confere que o HUD aparece
 ```
 
-O `smoke` requer `opencode` no PATH e Python 3; não altera a sua configuração.
+O `smoke` requer `opencode` no PATH e Python 3; não altera a sua configuração. Ele testa uma cópia do plugin **sem `node_modules`**, como numa instalação real. Importante: os arquivos que importam `solid-js` precisam ser `.tsx` (o opencode só resolve o `solid-js` dele nesses arquivos).
 Para testar à mão, clone/aponte o plugin como na instalação e abra o opencode.
 
 ## Skill (Agensi e outros agentes)

@@ -1,6 +1,6 @@
 {
   "name": "oc-hud",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Customizable HUD/status line for opencode - shows model, context usage, git branch, tokens, cost and session state",
   "type": "module",
   "exports": {
@@ -45,10 +45,15 @@
   "files": [
     "tui",
     "statusline.tsx",
+    "sidebar.tsx",
+    "hud-data.tsx",
     "types.ts",
     "utils.ts",
     "skills",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "dependencies": {
+    "oc-hud": "^1.0.1"
+  }
 }

@@ -23,7 +23,9 @@ Crie `~/.config/opencode/oc-hud.json` apenas com as chaves a alterar. Exemplos:
 { "showProvider": false, "showCost": false, "separator": "·", "contextBarWidth": 8 }
 ```
 
-Chaves: `showModel`, `showProvider`, `showGit`, `showContext`, `showTokens`, `showState`, `showCost`,
+Barra lateral: `/hud-sidebar` liga/desliga o painel na lateral direita; `showSidebar` e `showFooter` definem o estado inicial.
+
+Chaves: `showFooter`, `showSidebar`, `showModel`, `showProvider`, `showGit`, `showContext`, `showTokens`, `showState`, `showCost`,
 `contextBarWidth`, `separator`, e os objetos `colors`, `icons` e `labels` (lista completa no README).
 
 ## Regras

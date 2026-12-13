@@ -7,13 +7,18 @@ import fcntl, os, pty, re, select, shutil, struct, sys, tempfile, termios, time,
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cfg = tempfile.mkdtemp(prefix="oc-hud-smoke-")
-json.dump({"plugins": [REPO]}, open(os.path.join(cfg, "cli.json"), "w"))
+# Testa uma cópia SEM node_modules, como numa instalação real: com node_modules o plugin
+# importaria o solid-js de servidor (não reativo) e esconderia erros de resolução.
+plugin = os.path.join(cfg, "plugin")
+shutil.copytree(REPO, plugin, ignore=shutil.ignore_patterns("node_modules", ".git", "docs"))
+json.dump({"plugins": [plugin]}, open(os.path.join(cfg, "cli.json"), "w"))
 json.dump({}, open(os.path.join(cfg, "opencode.json"), "w"))
 
 pid, fd = pty.fork()
 if pid == 0:
     os.environ["OPENCODE_CONFIG_DIR"] = cfg
     os.environ["TERM"] = "xterm-256color"
+    os.chdir(cfg)
     os.execvp("opencode", ["opencode", "--standalone", "--log-level", "error"])
 fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 200, 0, 0))
 
