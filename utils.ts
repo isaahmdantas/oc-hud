@@ -1,3 +1,5 @@
+import type { StatusConfig } from "./types"
+
 export function clamp(
   value: number,
   min = 0,
@@ -105,91 +107,6 @@ export function getStateIcon(
   }
 }
 
-export function formatTimeRemaining(timestamp: number): string {
-  const now = Date.now()
-  const diff = timestamp - now
-
-  if (diff <= 0) return "now"
-
-  const hours = Math.floor(diff / (1000 * 60 * 60))
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`
-  }
-
-  return `${minutes}m`
-}
-
-export function formatDateTime(timestamp: number): string {
-  return new Date(timestamp).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-}
-
-import type { StatusConfig } from "./types"
-
-export function parseUsageDetails(details: any): {
-  inputTokens?: number
-  outputTokens?: number
-  model?: string
-  provider?: string
-  git?: { branch?: string; dirty?: boolean }
-  usage?: { input?: number; output?: number }
-  contextUsed?: number
-  contextLimit?: number
-  weeklyUsed?: number
-  weeklyLimit?: number
-  weeklyResetTime?: number
-  contextResetTime?: number
-} {
-  const result: any = {}
-
-  if (details.usage) {
-    result.inputTokens = details.usage.input
-    result.outputTokens = details.usage.output
-  }
-
-  if (details.properties?.usage) {
-    result.inputTokens = details.properties.usage.input
-    result.outputTokens = details.properties.usage.output
-  }
-
-  if (details.model) {
-    result.model = details.model
-  } else if (details.properties?.model) {
-    const m = details.properties.model
-    result.model = typeof m === "string" ? m : m.name ?? m.id
-  }
-
-  if (details.provider) {
-    result.provider = details.provider
-  } else if (details.properties?.provider) {
-    result.provider = details.properties.provider
-  }
-
-  if (details.git) {
-    result.git = {
-      branch: details.git.branch,
-      dirty: details.git.dirty,
-    }
-  }
-
-  if (details.context) {
-    result.contextUsed = details.context.used
-    result.contextLimit = details.context.limit
-  }
-
-  if (details.weekly) {
-    result.weeklyUsed = details.weekly.used
-    result.weeklyLimit = details.weekly.limit
-    result.weeklyResetTime = details.weekly.resetTime
-  }
-
-  if (details.contextReset) {
-    result.contextResetTime = details.contextReset
-  }
-
-  return result
+export function formatCost(value: number): string {
+  return value < 0.01 ? "<0.01" : value.toFixed(2)
 }

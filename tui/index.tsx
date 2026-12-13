@@ -1,29 +1,34 @@
-import { TuiPlugin, TuiPluginApi, TuiPluginMeta, PluginOptions } from "@opencode-ai/plugin/tui"
+/** @jsxImportSource @opentui/solid */
+import { readFileSync } from "node:fs"
+import { homedir } from "node:os"
+import { join } from "node:path"
 import { StatusLine } from "../statusline"
 import type { StatusConfig } from "../types"
 
-const tuiPlugin: TuiPlugin = async (api: TuiPluginApi, options?: PluginOptions, meta?: TuiPluginMeta) => {
-  console.log("[oc-hud-tui] TUI plugin initialized")
-
-  const config = (options ?? {}) as Partial<StatusConfig>
-
-  const unregister = api.slots.register({
-    name: "prompt.footer.status",
-    mode: "append",
-    children: ({ sessionID }: { sessionID?: string }) => (
-      <StatusLine context={api} sessionID={sessionID} config={config} />
-    ),
-  })
-
-  console.log("[oc-hud-tui] slot registered")
-
-  api.lifecycle.onDispose(() => {
-    unregister()
-    console.log("[oc-hud-tui] TUI plugin disposed")
-  })
+/** Lê `oc-hud.json` da pasta de configuração do opencode (se existir). */
+function loadFileConfig(): Partial<StatusConfig> {
+  const dir = process.env.OPENCODE_CONFIG_DIR || join(homedir(), ".config", "opencode")
+  try {
+    return JSON.parse(readFileSync(join(dir, "oc-hud.json"), "utf-8"))
+  } catch {
+    return {}
+  }
 }
 
+/**
+ * Plugin TUI do opencode v2: o `default` exporta `{ id, setup(ctx) }`.
+ * O HUD é anexado ao rodapé do prompt (tela inicial e sessões).
+ */
 export default {
-  id: "oc-hud-tui",
-  tui: tuiPlugin,
+  id: "oc-hud",
+  setup(ctx: any) {
+    const config = { ...loadFileConfig(), ...(ctx.options ?? {}) } as Partial<StatusConfig>
+
+    ctx.ui.slot({
+      append: "prompt.footer",
+      render: (props: { sessionID?: string }) => (
+        <StatusLine context={ctx} sessionID={props.sessionID} config={config} />
+      ),
+    })
+  },
 }

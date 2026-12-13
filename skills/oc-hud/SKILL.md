@@ -1,0 +1,36 @@
+---
+name: oc-hud
+description: Instala e configura o oc-hud, um HUD/status line para o opencode (v2) que mostra modelo, provider, branch git, estado da sessão, barra de contexto, tokens e custo. Use quando o usuário pedir uma status line, HUD ou barra de contexto/tokens/custo no opencode.
+---
+
+# oc-hud — HUD para opencode
+
+## Instalar
+
+1. Confirme que o opencode é v2 (`opencode --version`).
+2. Clone e instale as dependências:
+   ```bash
+   git clone https://github.com/isaahmdantas/oc-hud.git ~/.config/opencode/plugins/oc-hud
+   cd ~/.config/opencode/plugins/oc-hud && npm install
+   ```
+3. Adicione o caminho em `~/.config/opencode/tui.json`, preservando os plugins já existentes:
+   ```json
+   { "plugin": ["~/.config/opencode/plugins/oc-hud"] }
+   ```
+4. Peça ao usuário para reiniciar o opencode. Se aparecer "Plugin failed", rode `/plugins` para ver o erro.
+
+## Configurar (opcional)
+
+Crie `~/.config/opencode/oc-hud.json` apenas com as chaves a alterar. Exemplos:
+
+```json
+{ "showProvider": false, "showCost": false, "separator": "·", "contextBarWidth": 8 }
+```
+
+Chaves: `showModel`, `showProvider`, `showGit`, `showContext`, `showTokens`, `showState`, `showCost`,
+`contextBarWidth`, `separator`, e os objetos `colors`, `icons` e `labels` (lista completa no README).
+
+## Regras
+
+- Nunca sobrescreva o `tui.json` do usuário: leia, adicione a entrada e grave de volta.
+- Altere somente as chaves que o usuário pediu.

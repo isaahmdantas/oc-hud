@@ -1,10 +1,9 @@
 {
   "name": "oc-hud",
   "version": "1.0.0",
-  "description": "Customizable status line for opencode - shows model, context usage, git status, tokens, weekly usage, and more",
+  "description": "Customizable HUD/status line for opencode - shows model, context usage, git branch, tokens, cost and session state",
   "type": "module",
   "exports": {
-    ".": "./index.tsx",
     "./tui": "./tui/index.tsx"
   },
   "scripts": {
@@ -22,21 +21,23 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/isadoradantas/oc-hud.git"
+    "url": "https://github.com/isaahmdantas/oc-hud.git"
   },
   "bugs": {
-    "url": "https://github.com/isadoradantas/oc-hud/issues"
+    "url": "https://github.com/isaahmdantas/oc-hud/issues"
   },
-  "homepage": "https://github.com/isadoradantas/oc-hud#readme",
-  "dependencies": {
-    "@opencode-ai/plugin": "1.18.29"
-  },
+  "homepage": "https://github.com/isaahmdantas/oc-hud#readme",
   "peerDependencies": {
     "@opentui/core": ">=0.5.8",
     "@opentui/solid": ">=0.5.8",
     "solid-js": ">=1.9.0"
   },
   "devDependencies": {
+    "@opentui/core": "^0.9.17",
+    "@opentui/solid": "^0.9.17",
+    "@types/node": "^26.6.12",
+    "solid-js": "^1.9.21",
     "typescript": "^5.0.0"
-  }
+  },
+  "main": "./tui/index.tsx"
 }

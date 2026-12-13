@@ -6,7 +6,7 @@ Obrigado por considerar contribuir com o oc-hud! Este documento descreve o proce
 
 ### Reportando Bugs
 
-1. Verifique se o bug já foi reportado nas [Issues](https://github.com/seu-usuario/oc-hud/issues)
+1. Verifique se o bug já foi reportado nas [Issues](https://github.com/isaahmdantas/oc-hud/issues)
 2. Se não existe, crie uma nova issue com:
    - Descrição clara do problema
    - Passos para reproduzir
@@ -62,7 +62,7 @@ refactor: extrai lógica de parsing para utils
 
 ```bash
 # Clone o repositório
-git clone https://github.com/seu-usuario/oc-hud.git
+git clone https://github.com/isaahmdantas/oc-hud.git
 cd oc-hud
 
 # Instale dependências
@@ -133,4 +133,4 @@ Todos os PRs passam por revisão. Verificamos:
 
 ## Dúvidas?
 
-Abra uma issue com a tag `question` ou inicie uma [Discussion](https://github.com/seu-usuario/oc-hud/discussions).
+Abra uma issue com a tag `question` ou inicie uma [Discussion](https://github.com/isaahmdantas/oc-hud/discussions).

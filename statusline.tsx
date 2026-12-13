@@ -1,284 +1,142 @@
-import {
-  For,
-  Show,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-} from "solid-js"
+/** @jsxImportSource @opentui/solid */
+import { Show, createMemo } from "solid-js"
 
 import {
+  formatCost,
   formatPercentage,
-  formatTimeRemaining,
   formatTokens,
   getStateIcon,
-  parseUsageDetails,
   progressBar,
   shortenBranch,
   shortenModel,
 } from "./utils"
-import { DEFAULT_CONFIG } from "./types"
-import type { StatusConfig } from "./types"
+import { mergeConfig } from "./types"
+import type { StatusConfig, StatusState } from "./types"
 
 interface StatusLineProps {
+  /** Contexto recebido em `setup(ctx)` do plugin TUI v2 do opencode. */
   context: any
   sessionID?: string
   config?: Partial<StatusConfig>
 }
 
-function mergeConfig(userConfig: Partial<StatusConfig>): StatusConfig {
-  const defaultConfig = DEFAULT_CONFIG as StatusConfig
-  return {
-    ...defaultConfig,
-    ...userConfig,
-    colors: { ...defaultConfig.colors, ...userConfig.colors },
-    icons: { ...defaultConfig.icons, ...userConfig.icons },
-    labels: { ...defaultConfig.labels, ...userConfig.labels },
-  }
-}
-
 export function StatusLine(props: StatusLineProps) {
   const config = mergeConfig(props.config ?? {})
+  const data = () => props.context.data
 
-  const [state, setState] = createSignal<
-    "idle" | "thinking" | "working" | "completed" | "error"
-  >("idle")
+  const session = createMemo(() => (props.sessionID ? data().session.get(props.sessionID) : undefined))
+  const location = () => session()?.location ?? props.context.location ?? data().location.default()
 
-  const [model, setModel] = createSignal("Unknown")
-  const [provider, setProvider] = createSignal<string | undefined>(undefined)
+  const messages = createMemo<any[]>(() =>
+    props.sessionID ? (data().session.message.list(props.sessionID) ?? []) : [],
+  )
 
-  const [project, setProject] = createSignal("OpenCode")
-  const [branch, setBranch] = createSignal("main")
-  const [dirty, setDirty] = createSignal(false)
+  const lastAssistant = createMemo(() => {
+    const list = messages()
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].type === "assistant" && list[i].tokens) return list[i]
+    }
+    return undefined
+  })
 
-  const [contextUsed, setContextUsed] = createSignal(0)
-  const [contextLimit, setContextLimit] = createSignal(200_000)
-  const [contextResetTime, setContextResetTime] = createSignal<number | undefined>(undefined)
+  const totals = createMemo(() => {
+    let input = 0
+    let output = 0
+    for (const m of messages()) {
+      if (m.type !== "assistant" || !m.tokens) continue
+      input += m.tokens.input + m.tokens.cache.read + m.tokens.cache.write
+      output += m.tokens.output + m.tokens.reasoning
+    }
+    return { input, output }
+  })
 
-  const [inputTokens, setInputTokens] = createSignal(0)
-  const [outputTokens, setOutputTokens] = createSignal(0)
+  const cost = createMemo(() => (props.sessionID ? data().session.cost(props.sessionID) : 0))
 
-  const [weeklyUsed, setWeeklyUsed] = createSignal(0)
-  const [weeklyLimit, setWeeklyLimit] = createSignal(1_000_000)
-  const [weeklyResetTime, setWeeklyResetTime] = createSignal<number | undefined>(undefined)
+  const model = createMemo(() => {
+    const last = lastAssistant()
+    const models: any[] = data().location.model.list(location()) ?? []
+    const providers: any[] = data().location.provider.list(location()) ?? []
+    if (!last) return undefined
+    const found = models.find((m) => m.providerID === last.model.providerID && m.id === last.model.id)
+    const provider = providers.find((p) => p.id === last.model.providerID)
+    return {
+      name: found?.name ?? last.model.id,
+      provider: provider?.name ?? last.model.providerID,
+      limit: (found?.limit?.context as number | undefined) ?? 0,
+    }
+  })
 
   const contextPercentage = createMemo(() => {
-    const limit = contextLimit()
-    if (limit <= 0) return 0
-    return Math.min(100, Math.round((contextUsed() / limit) * 100))
+    const t = lastAssistant()?.tokens
+    const limit = model()?.limit ?? 0
+    if (!t || limit <= 0) return 0
+    const used = t.input + t.output + t.reasoning + t.cache.read + t.cache.write
+    return Math.min(100, Math.round((used / limit) * 100))
   })
 
-  const weeklyPercentage = createMemo(() => {
-    const limit = weeklyLimit()
-    if (limit <= 0) return 0
-    return Math.min(100, Math.round((weeklyUsed() / limit) * 100))
+  const state = createMemo<StatusState>(() => {
+    if (!props.sessionID) return "idle"
+    if (data().session.status(props.sessionID) === "running") return "thinking"
+    const last = messages().at(-1)
+    if (last?.type === "assistant" && last.finish === "error") return "error"
+    return lastAssistant() ? "completed" : "idle"
   })
 
-  const stateIcon = createMemo(() => getStateIcon(state(), config.icons))
-  const modelName = createMemo(() => shortenModel(model()))
-  const branchName = createMemo(() => shortenBranch(branch()))
+  const project = createMemo(() => String(location()?.directory ?? "").split("/").filter(Boolean).pop() ?? "")
+  const branch = createMemo<string | undefined>(() => data().location.vcs.info(location())?.branch?.current)
 
-  const contextDots = createMemo(() =>
-    progressBar(contextPercentage(), config.contextBarWidth, config.icons.context, "○"),
-  )
-
-  const weeklyDots = createMemo(() =>
-    progressBar(weeklyPercentage(), config.weeklyBarWidth, config.icons.weekly, "░"),
-  )
-
-  const tokenText = createMemo(() => {
-    const input = formatTokens(inputTokens())
-    const output = formatTokens(outputTokens())
-    return `${input} ${config.labels.tokensIn} / ${output} ${config.labels.tokensOut}`
-  })
-
-  const contextResetText = createMemo(() => {
-    const time = contextResetTime()
-    if (!time) return ""
-    return `${config.icons.reset} ${formatTimeRemaining(time)}`
-  })
-
-  const weeklyResetText = createMemo(() => {
-    const time = weeklyResetTime()
-    if (!time) return ""
-    return `${config.icons.reset} ${formatTimeRemaining(time)}`
-  })
-
-  const sep = createMemo(() => (
-    <text fg={config.colors.separator}>{config.separator}</text>
-  ))
-
-  onMount(() => {
-    const ctx = props.context
-
-    try {
-      const location = ctx.location
-      if (location?.project) {
-        setProject(location.project.name ?? "OpenCode")
-      }
-    } catch {
-    }
-
-    const stop = ctx.data.listen(({ details }: any) => {
-      if (!details) return
-
-      const type = details.type ?? ""
-
-      if (type.includes("session.created")) {
-        setState("idle")
-      }
-
-      if (
-        type.includes("session.busy") ||
-        type.includes("message.started") ||
-        type.includes("step.started")
-      ) {
-        setState("thinking")
-      }
-
-      if (
-        type.includes("session.idle") ||
-        type.includes("message.completed")
-      ) {
-        setState("completed")
-      }
-
-      if (type.includes("error")) {
-        setState("error")
-      }
-
-      const parsed = parseUsageDetails(details)
-
-      if (parsed.model) setModel(parsed.model)
-      if (parsed.provider) setProvider(parsed.provider)
-
-      if (parsed.inputTokens !== undefined) setInputTokens(parsed.inputTokens)
-      if (parsed.outputTokens !== undefined) setOutputTokens(parsed.outputTokens)
-
-      if (parsed.git) {
-        if (parsed.git.branch) setBranch(parsed.git.branch)
-        if (parsed.git.dirty !== undefined) setDirty(parsed.git.dirty)
-      }
-
-      if (parsed.contextUsed !== undefined) setContextUsed(parsed.contextUsed)
-      if (parsed.contextLimit !== undefined) setContextLimit(parsed.contextLimit)
-      if (parsed.contextResetTime !== undefined) setContextResetTime(parsed.contextResetTime)
-
-      if (parsed.weeklyUsed !== undefined) setWeeklyUsed(parsed.weeklyUsed)
-      if (parsed.weeklyLimit !== undefined) setWeeklyLimit(parsed.weeklyLimit)
-      if (parsed.weeklyResetTime !== undefined) setWeeklyResetTime(parsed.weeklyResetTime)
-    })
-
-    onCleanup(() => {
-      stop?.()
-    })
-  })
-
-  const renderModel = () => (
-    <text fg={config.colors.model}>
-      {config.labels.model && <>{config.labels.model} </>}
-      {modelName()}
-    </text>
-  )
-
-  const renderProvider = () => (
-    <Show when={config.showProvider && provider()}>
-      <>
-        {sep()}
-        <text fg={config.colors.provider}>
-          {config.labels.provider && <>{config.labels.provider} </>}
-          {provider()}
-        </text>
-      </>
-    </Show>
-  )
-
-  const renderGit = () => (
-    <Show when={config.showGit}>
-      <>
-        {sep()}
-        <text fg={config.colors.git}>{config.icons.git}</text>
-        <text fg={config.colors.project}>
-          {config.labels.project && <>{config.labels.project} </>}
-          {project()}
-        </text>
-        <text fg={config.colors.separator}> (</text>
-        <text fg={config.colors.branch}>
-          {config.icons.branch} {branchName()}
-        </text>
-        <Show when={dirty()}>
-          <text fg={config.colors.dirty}> {config.icons.dirty}</text>
-        </Show>
-        <text fg={config.colors.separator}>)</text>
-      </>
-    </Show>
-  )
-
-  const renderState = () => (
-    <Show when={config.showState}>
-      <>
-        {sep()}
-        <text fg={config.colors.state}>{stateIcon()}</text>
-        <text fg={config.colors.state}>
-          {config.labels.state && <>{config.labels.state} </>}
-          {state()}
-        </text>
-      </>
-    </Show>
-  )
-
-  const renderContextBar = () => (
-    <Show when={config.showContext}>
-      <box flexDirection="row" gap={1}>
-        <text fg={config.colors.context}>
-          {config.icons.context} {config.labels.context}
-        </text>
-        <text fg={config.colors.contextBar}>{contextDots()}</text>
-        <text fg={config.colors.contextBar}>{formatPercentage(contextPercentage())}</text>
-        <Show when={contextResetText()}>
-          <text fg={config.colors.contextReset}>
-            {config.icons.reset} {contextResetText()}
-          </text>
-        </Show>
-        <Show when={inputTokens() > 0 || outputTokens() > 0}>
-          {sep()}
-          <text fg={config.colors.tokens}>{tokenText()}</text>
-        </Show>
-      </box>
-    </Show>
-  )
-
-  const renderWeeklyBar = () => (
-    <Show when={config.showWeekly}>
-      <box flexDirection="row" gap={1}>
-        <text fg={config.colors.weekly}>
-          {config.icons.weekly} {config.labels.weekly}
-        </text>
-        <text fg={config.colors.weeklyBar}>{weeklyDots()}</text>
-        <text fg={config.colors.weeklyBar}>{formatPercentage(weeklyPercentage())}</text>
-        <Show when={weeklyResetText()}>
-          <text fg={config.colors.weeklyReset}>
-            {config.icons.reset} {weeklyResetText()}
-          </text>
-        </Show>
-      </box>
-    </Show>
-  )
+  const sep = () => <text fg={config.colors.separator}>{config.separator}</text>
 
   return (
-    <box flexDirection="column" width="100%">
-      <box flexDirection="row" gap={1}>
-        <Show when={config.showModel}>
-          {renderModel()}
-          {renderProvider()}
+    <Show when={config.enabled}>
+      <box flexDirection="row" gap={1} flexShrink={0}>
+        <Show when={config.showModel && model()}>
+          <text fg={config.colors.model}>
+            {(config.labels.model ? `${config.labels.model} ` : "") + shortenModel(model()!.name)}
+          </text>
+          <Show when={config.showProvider}>
+            <text fg={config.colors.provider}>
+              {(config.labels.provider ? `${config.labels.provider} ` : "") + model()!.provider}
+            </text>
+          </Show>
         </Show>
-        {renderGit()}
-        {renderState()}
+
+        <Show when={config.showGit && (project() || branch())}>
+          {sep()}
+          <text fg={config.colors.git}>{config.icons.git}</text>
+          <text fg={config.colors.project}>{project()}</text>
+          <Show when={branch()}>
+            <text fg={config.colors.branch}>{`(${config.icons.branch} ${shortenBranch(branch()!)})`}</text>
+          </Show>
+        </Show>
+
+        <Show when={config.showState}>
+          {sep()}
+          <text fg={config.colors.state}>
+            {`${getStateIcon(state(), config.icons)} ${config.labels.state ? `${config.labels.state} ` : ""}${state()}`}
+          </text>
+        </Show>
+
+        <Show when={config.showContext && model()}>
+          {sep()}
+          <text fg={config.colors.context}>{`${config.icons.context} ${config.labels.context}`}</text>
+          <text fg={config.colors.contextBar}>
+            {`${progressBar(contextPercentage(), config.contextBarWidth, config.icons.context, "○")} ${formatPercentage(contextPercentage())}`}
+          </text>
+        </Show>
+
+        <Show when={config.showTokens && (totals().input > 0 || totals().output > 0)}>
+          {sep()}
+          <text fg={config.colors.tokens}>
+            {`${formatTokens(totals().input)} ${config.labels.tokensIn} / ${formatTokens(totals().output)} ${config.labels.tokensOut}`}
+          </text>
+        </Show>
+
+        <Show when={config.showCost && cost() > 0}>
+          {sep()}
+          <text fg={config.colors.cost}>{`${config.icons.cost}${formatCost(cost())}`}</text>
+        </Show>
       </box>
-      <box flexDirection="column" gap={0}>
-        {renderContextBar()}
-        {renderWeeklyBar()}
-      </box>
-    </box>
+    </Show>
   )
 }

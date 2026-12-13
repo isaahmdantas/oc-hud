@@ -5,31 +5,6 @@ export type StatusState =
   | "completed"
   | "error"
 
-export interface StatusData {
-  model: string
-  provider?: string
-
-  project: string
-  branch: string
-  dirty: boolean
-
-  state: StatusState
-
-  contextUsed: number
-  contextLimit: number
-
-  inputTokens: number
-  outputTokens: number
-
-  percentage: number
-
-  weeklyUsed: number
-  weeklyLimit: number
-  weeklyResetTime: number
-
-  contextResetTime: number
-}
-
 export interface StatusConfig {
   enabled: boolean
 
@@ -39,11 +14,9 @@ export interface StatusConfig {
   showContext: boolean
   showTokens: boolean
   showState: boolean
-  showWeekly: boolean
-  showContextReset: boolean
+  showCost: boolean
 
   contextBarWidth: number
-  weeklyBarWidth: number
 
   separator: string
 
@@ -56,13 +29,10 @@ export interface StatusConfig {
     dirty: string
     context: string
     contextBar: string
-    weekly: string
-    weeklyBar: string
+    cost: string
     tokens: string
     state: string
     separator: string
-    contextReset: string
-    weeklyReset: string
   }
 
   icons: {
@@ -74,8 +44,7 @@ export interface StatusConfig {
     context: string
     git: string
     token: string
-    weekly: string
-    reset: string
+    cost: string
     branch: string
     dirty: string
   }
@@ -86,9 +55,6 @@ export interface StatusConfig {
     project: string
     branch: string
     context: string
-    weekly: string
-    contextReset: string
-    weeklyReset: string
     tokensIn: string
     tokensOut: string
     state: string
@@ -104,11 +70,9 @@ export const DEFAULT_CONFIG: StatusConfig = {
   showContext: true,
   showTokens: true,
   showState: true,
-  showWeekly: true,
-  showContextReset: true,
+  showCost: true,
 
   contextBarWidth: 11,
-  weeklyBarWidth: 11,
 
   separator: "│",
 
@@ -121,13 +85,10 @@ export const DEFAULT_CONFIG: StatusConfig = {
     dirty: "#ffcc00",
     context: "#dddddd",
     contextBar: "#00cc66",
-    weekly: "#dddddd",
-    weeklyBar: "#ff8800",
+    cost: "#ff8800",
     tokens: "#777777",
     state: "#777777",
     separator: "#555555",
-    contextReset: "#888888",
-    weeklyReset: "#888888",
   },
 
   icons: {
@@ -139,8 +100,7 @@ export const DEFAULT_CONFIG: StatusConfig = {
     context: "●",
     git: "✍",
     token: "◆",
-    weekly: "▓",
-    reset: "⟳",
+    cost: "$",
     branch: "⑂",
     dirty: "*",
   },
@@ -151,11 +111,18 @@ export const DEFAULT_CONFIG: StatusConfig = {
     project: "",
     branch: "",
     context: "current",
-    weekly: "weekly",
-    contextReset: "ctx reset",
-    weeklyReset: "wk reset",
     tokensIn: "in",
     tokensOut: "out",
     state: "",
   },
+}
+
+export function mergeConfig(userConfig: Partial<StatusConfig>): StatusConfig {
+  return {
+    ...DEFAULT_CONFIG,
+    ...userConfig,
+    colors: { ...DEFAULT_CONFIG.colors, ...userConfig.colors },
+    icons: { ...DEFAULT_CONFIG.icons, ...userConfig.icons },
+    labels: { ...DEFAULT_CONFIG.labels, ...userConfig.labels },
+  }
 }
