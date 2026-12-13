@@ -80,19 +80,25 @@ npm link
 
 ```
 oc-hud/
-├── index.ts          # Plugin entry point + config schema
-├── tui.tsx           # Integração TUI (slot no footer)
+├── tui/index.tsx     # Entry point do plugin TUI v2 ({ id, setup(ctx) })
 ├── statusline.tsx    # Componente principal (SolidJS)
-├── types.ts          # Tipos TypeScript + config padrão
-├── utils.ts          # Funções utilitárias
-├── jsx.d.ts          # Declarações JSX para @opentui/solid
+├── types.ts          # Tipos TypeScript + config padrão + mergeConfig
+├── utils.ts          # Funções utilitárias puras
+├── tests/            # Testes unitários (node:test)
+├── scripts/smoke.py  # Smoke test end-to-end no opencode
+├── skills/oc-hud/    # Skill (SKILL.md) para agentes instalarem o HUD
+├── docs/             # Imagens da documentação
 ├── tsconfig.json     # Config TypeScript
 ├── package.json      # Metadados e dependências
+├── AGENTS.md         # Guia para agentes de IA (fonte da verdade técnica)
 ├── README.md         # Documentação principal
 ├── CONTRIBUTING.md   # Este arquivo
 ├── LICENSE           # Licença MIT
 └── .gitignore        # Arquivos ignorados
 ```
+
+Leia o [`AGENTS.md`](AGENTS.md) para entender o contrato do plugin, o fluxo de dados e as
+armadilhas antes de contribuir.
 
 ## Diretrizes de Código
 
@@ -106,11 +112,12 @@ oc-hud/
 ## Testando
 
 ```bash
-# Type check
-npx tsc --noEmit
+npm run typecheck    # tsc --noEmit
+npm test             # testes unitários
+npm run smoke        # abre o opencode num pty com config isolada e confere o HUD
 
-# Testar no opencode
-# 1. Instale o plugin
+# Testar no opencode manualmente
+# 1. Registre o repositório em ~/.config/opencode/cli.json: { "plugins": ["/caminho/para/oc-hud"] }
 # 2. Reinicie o opencode
 # 3. Verifique a statusline no footer
 ```

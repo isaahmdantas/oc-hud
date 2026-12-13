@@ -176,6 +176,12 @@ Para testar à mão, clone/aponte o plugin como na instalação e abra o opencod
 
 A pasta [`skills/oc-hud`](skills/oc-hud/SKILL.md) contém uma skill no formato `SKILL.md` que instala e configura o HUD pelo agente.
 
+## Para agentes de IA
+
+O arquivo [`AGENTS.md`](AGENTS.md) descreve a arquitetura, o contrato do plugin, o fluxo de dados e
+as convenções do projeto. É lido por opencode, Codex, Cursor e afins; o [`CLAUDE.md`](CLAUDE.md)
+importa o mesmo conteúdo para o Claude Code.
+
 ## Licença
 
 MIT
